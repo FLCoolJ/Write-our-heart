@@ -32,7 +32,7 @@ const SubscriptionPage = () => {
   const handlePlanSelect = (planName) => {
     setSelectedPlan(planName)
     // Redirect to waiting list
-    window.location.href = "https://launch.writeourheart.com"
+    window.location.href =buttonOnClick: () => window.dispatchEvent(new Event('openBetaPopup'))
   }
 
   return (

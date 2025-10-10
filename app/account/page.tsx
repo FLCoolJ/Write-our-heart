@@ -11,7 +11,7 @@ const AccountPage = async () => {
       <div className="flex flex-col items-center justify-center space-y-4">
         <p>Cards expire after 2 months</p>
         <p>Additional cards: $4.99 each</p>
-        <Link href="https://launch.writeourheart.com">
+        <button onClick={() => window.dispatchEvent(new Event('openBetaPopup'))}>
           <Button className="w-full">Join Waiting List</Button>
         </Link>
       </div>

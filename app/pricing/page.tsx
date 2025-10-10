@@ -244,7 +244,7 @@ export default function PricingPage() {
                     ))}
                   </ul>
 
-                  <Link href="https://launch.writeourheart.com" className="block w-full">
+                  <Link onClick={() => window.dispatchEvent(new Event('openBetaPopup'))} className="block w-full">
                     <Button className="w-full bg-yellow-500 hover:bg-yellow-600 text-black">Join</Button>
                   </Link>
 
@@ -372,7 +372,7 @@ export default function PricingPage() {
           <p className="text-xl mb-8 max-w-2xl mx-auto">
             Choose your plan and start sending personalized poetry cards to the people who matter most.
           </p>
-          <Link href="https://launch.writeourheart.com">
+          <button onClick={() => window.dispatchEvent(new Event('openBetaPopup'))}>
             <Button className="bg-black hover:bg-gray-800 text-white text-lg py-6 px-8">Get Started</Button>
           </Link>
           <p className="mt-4">

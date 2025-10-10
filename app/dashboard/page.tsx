@@ -170,7 +170,7 @@ export default function Dashboard() {
               <CardTitle className="text-yellow-500">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Link href="https://launch.writeourheart.com">
+              <button onClick={() => window.dispatchEvent(new Event('openBetaPopup'))}>
                 <Button className="w-full bg-yellow-500 hover:bg-yellow-600 text-black">
                   <Plus className="h-4 w-4 mr-2" />
                   Join Waiting List
@@ -285,7 +285,7 @@ export default function Dashboard() {
           <CardContent className="p-6 text-center">
             <h3 className="text-2xl font-bold mb-4">Ready to Get Started?</h3>
             <p className="mb-6">Join our waiting list to be notified when Write Our Heart goes live.</p>
-            <Link href="https://launch.writeourheart.com">
+            <button onClick={() => window.dispatchEvent(new Event('openBetaPopup'))}>
               <Button className="bg-black hover:bg-gray-800 text-white px-8 py-3">Join Waiting List</Button>
             </Link>
           </CardContent>

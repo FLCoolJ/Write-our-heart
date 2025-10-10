@@ -262,7 +262,7 @@ export default function FAQPage() {
                 <Link href="/contact">
                   <Button className="bg-black hover:bg-gray-800 text-white">Contact Support</Button>
                 </Link>
-                <Link href="https://launch.writeourheart.com">
+                <button onClick={() => window.dispatchEvent(new Event('openBetaPopup'))}>
                   <Button variant="outline" className="border-black text-black hover:bg-black/10">
                     Join Waiting List
                   </Button>
