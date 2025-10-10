@@ -4,33 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { CheckCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import Stripe from "stripe"
-import { notFound } from "next/navigation"
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
-
-export default async function SubscriptionSuccessPage({
-  searchParams,
-}: {
-  searchParams: { [key: string]: string | string[] | undefined }
-}) {
-  const sessionId = searchParams.session_id as string
-
-  if (!sessionId) {
-    notFound()
-  }
-
-  try {
-    const session = await stripe.checkout.sessions.retrieve(sessionId)
-    if (session.status !== "complete") {
-      // This can happen if the user navigates here directly without completing payment
-      return notFound()
-    }
-  } catch (error) {
-    console.error("Invalid session ID:", error)
-    return notFound()
-  }
-
+export default async function SubscriptionSuccessPage() {
   return (
     <PageLayout>
       <HeroSection title="Subscription Successful!" subtitle="Welcome aboard! We're thrilled to have you." />

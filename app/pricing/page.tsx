@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -5,9 +7,27 @@ import { Badge } from "@/components/ui/badge"
 import { Check, X } from "lucide-react"
 import { PageLayout } from "@/components/shared/page-layout"
 import { HeroSection } from "@/components/shared/hero-section"
-import { PricingCard } from "@/components/pricing-card"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 
 export default function PricingPage() {
+  const router = useRouter()
+  const [loading, setLoading] = useState<string | null>(null)
+
+  const handleSubscribe = async (planName: string) => {
+    setLoading(planName)
+
+    try {
+      // For beta, redirect to beta signup
+      router.push("/beta-signup")
+    } catch (error) {
+      console.error("Error:", error)
+      alert("There was an error. Please try again.")
+    } finally {
+      setLoading(null)
+    }
+  }
+
   return (
     <PageLayout>
       {/* Hero Section */}
@@ -165,34 +185,6 @@ export default function PricingPage() {
                 </a>
               </CardContent>
             </Card>
-
-            {/* New Individual Plan */}
-            <PricingCard
-              planName="Individual"
-              price="$25"
-              priceId={process.env.STRIPE_PRICE_ID_INDIVIDUAL!}
-              features={[
-                "Up to 3 cards per month",
-                "Personal poet assigned",
-                "Review & revise poems",
-                "Includes card, envelope & postage",
-              ]}
-              isPopular={false}
-            />
-
-            {/* New Enterprise Plan */}
-            <PricingCard
-              planName="Enterprise"
-              price="$75"
-              priceId={process.env.STRIPE_PRICE_ID_ENTERPRISE!}
-              features={[
-                "Up to 10 cards per month",
-                "Dedicated poet & account manager",
-                "Priority support",
-                "Perfect for families & businesses",
-              ]}
-              isPopular={true}
-            />
           </div>
         </div>
       </section>
