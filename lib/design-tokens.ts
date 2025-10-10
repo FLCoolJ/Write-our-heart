@@ -45,6 +45,9 @@ export const designTokens = {
       DEFAULT: "#3B82F6",
       dark: "#1D4ED8",
     },
+
+    // Additional colors from updates
+    darkBackground: "#121212",
   },
 
   spacing: {
@@ -57,6 +60,11 @@ export const designTokens = {
     "3xl": "4rem", // 64px
     "4xl": "6rem", // 96px
     "5xl": "8rem", // 128px
+
+    // Updated spacing values from updates
+    sm: "8px",
+    md: "16px",
+    lg: "24px",
   },
 
   typography: {

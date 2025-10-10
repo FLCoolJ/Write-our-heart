@@ -1,51 +1,43 @@
 import { NextResponse } from "next/server"
 import Stripe from "stripe"
+import { neon } from "@neondatabase/serverless"
 
-// Initialize Stripe with your secret key (only if available)
-const stripe = process.env.STRIPE_SECRET_KEY
-  ? new Stripe(process.env.STRIPE_SECRET_KEY, {
-      apiVersion: "2023-10-16",
-    })
-  : null
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: "2024-06-20",
+})
+const sql = neon(process.env.POSTGRES_URL!)
 
-export async function POST(req: Request) {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url)
+  const userId = searchParams.get("userId")
+
+  if (!userId) {
+    return NextResponse.json({ error: "User ID is required" }, { status: 400 })
+  }
+
   try {
-    // Check if Stripe is properly configured
-    if (!stripe) {
-      return NextResponse.json({ error: "Stripe not configured" }, { status: 500 })
+    const userResult = await sql`SELECT stripe_customer_id FROM users WHERE id = ${userId}`
+
+    if (userResult.length === 0) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
-    const { email, name } = await req.json()
+    const { stripe_customer_id } = userResult[0]
 
-    // Validate required fields
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 })
+    if (!stripe_customer_id) {
+      return NextResponse.json({ error: "Stripe customer ID not found for this user" }, { status: 404 })
     }
 
-    // Create or retrieve a customer
-    const customers = await stripe.customers.list({ email })
+    const customer = await stripe.customers.retrieve(stripe_customer_id)
+    const subscriptions = await stripe.subscriptions.list({
+      customer: stripe_customer_id,
+      status: "all",
+    })
 
-    let customer
-
-    if (customers.data.length > 0) {
-      // Customer exists, use the first one
-      customer = customers.data[0]
-
-      // Update customer if name is provided
-      if (name && customer.name !== name) {
-        customer = await stripe.customers.update(customer.id, { name })
-      }
-    } else {
-      // Create a new customer
-      customer = await stripe.customers.create({
-        email,
-        name,
-      })
-    }
-
-    return NextResponse.json({ customerId: customer.id })
-  } catch (error: any) {
-    console.error("Error creating/retrieving customer:", error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ customer, subscriptions: subscriptions.data })
+  } catch (error) {
+    console.error("Error fetching Stripe customer data:", error)
+    const errorMessage = error instanceof Error ? error.message : "Unknown error"
+    return NextResponse.json({ error: `Internal Server Error: ${errorMessage}` }, { status: 500 })
   }
 }

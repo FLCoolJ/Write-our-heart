@@ -1,15 +1,19 @@
-import type { ReactNode } from "react"
+import type React from "react"
+import { BetaBanner } from "@/components/beta-banner"
 import { SiteHeader } from "@/components/shared/site-header"
+import { Footer } from "@/components/footer"
 
 interface BetaLayoutProps {
-  children: ReactNode
+  children: React.ReactNode
 }
 
 export default function BetaLayout({ children }: BetaLayoutProps) {
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      <SiteHeader subdomain="beta" showBetaBanner={false} />
-      <main className="flex-1">{children}</main>
+    <div className="flex flex-col min-h-screen">
+      <BetaBanner />
+      <SiteHeader />
+      <main className="flex-grow">{children}</main>
+      <Footer />
     </div>
   )
 }

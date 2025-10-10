@@ -1,73 +1,111 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { PageLayout } from "@/components/shared/page-layout"
+import { HeroSection } from "@/components/shared/hero-section"
+import { PricingCard } from "@/components/pricing-card"
+import { loadStripe } from "@stripe/stripe-js"
 
-const SubscriptionPage = () => {
-  const [selectedPlan, setSelectedPlan] = useState(null)
+// Initialize Stripe
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
 
-  const plans = [
-    {
-      name: "Whisper",
-      monthlyPrice: 11.99,
-      annualPrice: 119.9,
-      cards: 2,
-      annualBonusCards: 2,
-    },
-    {
-      name: "Heartbeat",
-      monthlyPrice: 19.99,
-      annualPrice: 199.9,
-      cards: 4,
-      annualBonusCards: 2,
-    },
-    {
-      name: "Legacy",
-      monthlyPrice: 34.99,
-      annualPrice: 349.99,
-      cards: 7,
-      annualBonusCards: 2,
-    },
-  ]
+export default function SubscriptionPage() {
+  const router = useRouter()
+  const [loading, setLoading] = useState<string | null>(null)
 
-  const handlePlanSelect = (planName) => {
-    setSelectedPlan(planName)
-    // Redirect to waiting list
-    window.location.href =buttonOnClick: () => window.dispatchEvent(new Event('openBetaPopup'))
+  // Mock user data - in a real app, this would come from your auth system
+  const user = {
+    id: "user_123",
+    email: "test@example.com",
+    name: "Test User",
+  }
+
+  const handleSubscribe = async (priceId: string) => {
+    setLoading(priceId)
+
+    try {
+      // 1. Create or get Stripe customer
+      const customerResponse = await fetch("/api/stripe/customer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: user.email,
+          name: user.name,
+        }),
+      })
+
+      const { customerId, error: customerError } = await customerResponse.json()
+
+      if (customerError) {
+        throw new Error(customerError)
+      }
+
+      // 2. Create checkout session
+      const checkoutResponse = await fetch("/api/stripe/create-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          priceId: priceId,
+          userId: user.id,
+          userEmail: user.email,
+        }),
+      })
+
+      const { url, error: checkoutError } = await checkoutResponse.json()
+
+      if (checkoutError) {
+        throw new Error(checkoutError)
+      }
+
+      // 3. Redirect to checkout
+      window.location.href = url
+    } catch (error) {
+      console.error("Error subscribing:", error)
+      alert("There was an error processing your subscription. Please try again.")
+    } finally {
+      setLoading(null)
+    }
   }
 
   return (
-    <div className="container mx-auto py-10">
-      <h1 className="text-3xl font-bold text-center mb-8">Subscription Plans</h1>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {plans.map((plan) => (
-          <div
-            key={plan.name}
-            className={`bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300 ${
-              selectedPlan === plan.name ? "border-2 border-blue-500" : ""
-            }`}
-          >
-            <h2 className="text-xl font-semibold mb-4">{plan.name}</h2>
-            <p className="text-gray-600 mb-2">
-              Monthly: ${plan.monthlyPrice}/mo ({plan.cards} cards)
-            </p>
-            <p className="text-gray-600 mb-2">
-              Annually: ${plan.annualPrice}/yr ({plan.cards + plan.annualBonusCards} cards)
-            </p>
-            <button
-              className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-              onClick={() => handlePlanSelect(plan.name)}
-            >
-              Join Waiting List
-            </button>
-          </div>
-        ))}
+    <PageLayout>
+      <HeroSection
+        title="Choose Your Plan"
+        subtitle="Select the perfect subscription to start sending heartfelt cards."
+      />
+      <div className="container mx-auto px-4 py-16">
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <PricingCard
+            planName="Individual"
+            price="$25"
+            priceId={process.env.STRIPE_PRICE_ID_INDIVIDUAL!}
+            features={[
+              "Up to 3 cards per month",
+              "Personal poet assigned",
+              "Review & revise poems",
+              "Includes card, envelope & postage",
+            ]}
+            isPopular={false}
+            onSubscribe={() => handleSubscribe(process.env.STRIPE_PRICE_ID_INDIVIDUAL!)}
+            loading={loading === process.env.STRIPE_PRICE_ID_INDIVIDUAL!}
+          />
+          <PricingCard
+            planName="Enterprise"
+            price="$75"
+            priceId={process.env.STRIPE_PRICE_ID_ENTERPRISE!}
+            features={[
+              "Up to 10 cards per month",
+              "Dedicated poet & account manager",
+              "Priority support",
+              "Perfect for families & businesses",
+            ]}
+            isPopular={true}
+            onSubscribe={() => handleSubscribe(process.env.STRIPE_PRICE_ID_ENTERPRISE!)}
+            loading={loading === process.env.STRIPE_PRICE_ID_ENTERPRISE!}
+          />
+        </div>
       </div>
-      <div className="mt-8 text-center">
-        <p className="text-gray-700">Additional cards: $4.99 each</p>
-        <p className="text-gray-700">Cards expire after 2 months.</p>
-      </div>
-    </div>
+    </PageLayout>
   )
 }
-
-export default SubscriptionPage

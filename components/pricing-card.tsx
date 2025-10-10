@@ -1,69 +1,71 @@
-import Link from "next/link"
+"use client"
+
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Check } from "lucide-react"
+import { useState } from "react"
 
 interface PricingCardProps {
-  title: string
+  planName: string
   price: string
-  period: string
-  description: string
+  priceId: string
   features: string[]
-  buttonText: string
-  buttonLink: string
-  popular?: boolean
+  isPopular?: boolean
 }
 
-export default function PricingCard({
-  title,
-  price,
-  period,
-  description,
-  features,
-  buttonText,
-  buttonLink,
-  popular = false,
-}: PricingCardProps) {
+export function PricingCard({ planName, price, priceId, features, isPopular = false }: PricingCardProps) {
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleCheckout = async () => {
+    setIsLoading(true)
+    try {
+      // In a real app, you'd get the userId from an auth context
+      const userId = "user_mock_id_123"
+      const response = await fetch("/api/stripe/create-checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ priceId, userId }),
+      })
+
+      const { sessionId } = await response.json()
+      window.location.href = `https://checkout.stripe.com/pay/${sessionId}`
+    } catch (error) {
+      console.error("Checkout failed:", error)
+      setIsLoading(false)
+    }
+  }
+
   return (
-    <Card className={`bg-black h-full relative ${popular ? "border-yellow-500" : "border-gray-800"}`}>
-      {popular && (
-        <div className="absolute -top-4 left-0 right-0 flex justify-center">
-          <Badge className="bg-yellow-500 text-black px-3 py-1">Most Popular</Badge>
-        </div>
-      )}
-
-      <CardHeader className="pt-8 pb-6 text-center">
-        <h3 className="text-xl font-bold text-white">{title}</h3>
-        <div className="mt-4">
-          <span className="text-4xl font-bold text-white">{price}</span>
-          <span className="text-gray-400">/{period}</span>
-        </div>
-        <p className="text-gray-400 mt-2">{description}</p>
+    <Card className={`flex flex-col ${isPopular ? "border-yellow-400 border-2" : ""}`}>
+      {isPopular && <div className="bg-yellow-400 text-center py-1 text-black font-semibold">Most Popular</div>}
+      <CardHeader>
+        <CardTitle>{planName}</CardTitle>
+        <CardDescription>
+          <span className="text-4xl font-bold">{price}</span>/month
+        </CardDescription>
       </CardHeader>
-
-      <CardContent className="space-y-6">
+      <CardContent className="flex-grow">
         <ul className="space-y-3">
           {features.map((feature, index) => (
-            <li key={index} className="flex items-start">
-              <div className="flex-shrink-0 mt-1">
-                <Check className="h-5 w-5 text-yellow-500" />
-              </div>
-              <span className="ml-3 text-gray-300">{feature}</span>
+            <li key={index} className="flex items-center">
+              <Check className="w-5 h-5 text-green-500 mr-2" />
+              <span>{feature}</span>
             </li>
           ))}
         </ul>
-
-        <Link href={buttonLink} className="block w-full">
-          <Button
-            className={`w-full ${
-              popular ? "bg-yellow-500 hover:bg-yellow-600 text-black" : "bg-gray-800 hover:bg-gray-700 text-white"
-            }`}
-          >
-            {buttonText}
-          </Button>
-        </Link>
       </CardContent>
+      <CardFooter>
+        <Button
+          onClick={handleCheckout}
+          disabled={isLoading}
+          className="w-full"
+          variant={isPopular ? "default" : "outline"}
+        >
+          {isLoading ? "Redirecting..." : "Choose Plan"}
+        </Button>
+      </CardFooter>
     </Card>
   )
 }

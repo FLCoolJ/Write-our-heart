@@ -1,21 +1,48 @@
 import nodemailer from "nodemailer"
 import twilio from "twilio"
 
-// Email configuration
+// Nodemailer setup
 const emailTransporter = nodemailer.createTransport({
-  // For beta testing, you can use services like SendGrid, Mailgun, or even Gmail
-  service: "gmail",
+  service: "gmail", // or your email provider
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASSWORD,
   },
 })
 
-// SMS configuration (optional)
-const twilioClient =
-  process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
-    ? twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
-    : null
+interface EmailParams {
+  to: string
+  subject: string
+  text: string
+  html: string
+}
+
+export async function sendEmail({ to, subject, text, html }: EmailParams) {
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to,
+    subject,
+    text,
+    html,
+  }
+  await emailTransporter.sendMail(mailOptions)
+}
+
+// Twilio setup
+const twilioClient = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
+
+interface SmsParams {
+  to: string
+  body: string
+}
+
+export async function sendSms({ to, body }: SmsParams) {
+  await twilioClient.messages.create({
+    body,
+    from: process.env.TWILIO_PHONE_NUMBER,
+    to,
+  })
+}
 
 // Email templates
 const emailTemplates = {
@@ -112,60 +139,6 @@ const smsTemplates = {
     `Write Our Heart: Your ${planName} subscription has been renewed. You have ${cardCount} free cards available.`,
 }
 
-// Send email notification
-export async function sendEmailNotification(to: string, templateName: keyof typeof emailTemplates, templateData: any) {
-  try {
-    const template = emailTemplates[templateName]
-    if (!template) {
-      throw new Error(`Email template "${templateName}" not found`)
-    }
-
-    const { subject, html } = template(...Object.values(templateData))
-
-    const mailOptions = {
-      from: `"Write Our Heart" <${process.env.EMAIL_USER}>`,
-      to,
-      subject,
-      html,
-    }
-
-    const info = await emailTransporter.sendMail(mailOptions)
-    console.log(`Email sent: ${info.messageId}`)
-    return { success: true, messageId: info.messageId }
-  } catch (error) {
-    console.error("Error sending email notification:", error)
-    return { success: false, error }
-  }
-}
-
-// Send SMS notification (optional)
-export async function sendSmsNotification(to: string, templateName: keyof typeof smsTemplates, templateData: any) {
-  try {
-    if (!twilioClient) {
-      throw new Error("Twilio client not configured")
-    }
-
-    const template = smsTemplates[templateName]
-    if (!template) {
-      throw new Error(`SMS template "${templateName}" not found`)
-    }
-
-    const message = template(...Object.values(templateData))
-
-    const result = await twilioClient.messages.create({
-      body: message,
-      from: process.env.TWILIO_PHONE_NUMBER,
-      to,
-    })
-
-    console.log(`SMS sent: ${result.sid}`)
-    return { success: true, sid: result.sid }
-  } catch (error) {
-    console.error("Error sending SMS notification:", error)
-    return { success: false, error }
-  }
-}
-
 // Send both email and SMS notifications
 export async function sendNotification(
   user: { email: string; phone?: string; notificationPreferences?: any },
@@ -181,14 +154,26 @@ export async function sendNotification(
   const shouldSendEmail = !user.notificationPreferences || user.notificationPreferences[type]?.email !== false
 
   if (shouldSendEmail) {
-    results.email = await sendEmailNotification(user.email, type, data)
+    const template = emailTemplates[type]
+    if (!template) {
+      console.error(`Email template "${type}" not found`)
+    } else {
+      const { subject, html } = template(...Object.values(data))
+      results.email = await sendEmail({ to: user.email, subject, text: "", html })
+    }
   }
 
   // Send SMS notification if phone number is available and user has opted in
   const shouldSendSms = user.phone && user.notificationPreferences && user.notificationPreferences[type]?.sms === true
 
   if (shouldSendSms) {
-    results.sms = await sendSmsNotification(user.phone, type, data)
+    const template = smsTemplates[type]
+    if (!template) {
+      console.error(`SMS template "${type}" not found`)
+    } else {
+      const message = template(...Object.values(data))
+      results.sms = await sendSms({ to: user.phone, body: message })
+    }
   }
 
   return results

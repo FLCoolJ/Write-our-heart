@@ -3,21 +3,20 @@
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Container } from "./page-layout"
-import { cn, getTheme } from "@/lib/theme-config"
+import { cn } from "@/lib/utils"
 
 interface HeroSectionProps {
-  subdomain?: "main" | "beta"
-  title: string | ReactNode
-  subtitle?: string | ReactNode
+  title: string
+  subtitle: string
   description?: string | ReactNode
   primaryCta?: {
     text: string
-    href: string
+    href?: string
     onClick?: () => void
   }
   secondaryCta?: {
     text: string
-    href: string
+    href?: string
     onClick?: () => void
   }
   image?: {
@@ -28,8 +27,7 @@ interface HeroSectionProps {
   variant?: "default" | "centered" | "split"
 }
 
-export function HeroSection({
-  subdomain = "main",
+export default function HeroSection({
   title,
   subtitle,
   description,
@@ -39,43 +37,23 @@ export function HeroSection({
   className,
   variant = "default",
 }: HeroSectionProps) {
-  const theme = getTheme(subdomain)
-  const isBeta = subdomain === "beta"
-
   const renderContent = () => (
     <div className={cn("flex flex-col", variant === "centered" ? "items-center text-center" : "items-start")}>
-      {subtitle && (
-        <div className={cn("mb-4 text-sm font-semibold uppercase tracking-wide", theme.hero.subtitle)}>{subtitle}</div>
-      )}
+      <h1 className={cn("mb-6 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-white")}>{title}</h1>
 
-      <h1 className={cn("mb-6 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl", theme.hero.title)}>
-        {title}
-      </h1>
-
-      {description && (
-        <p
-          className={cn(
-            "mb-8 text-lg leading-relaxed",
-            theme.hero.subtitle,
-            variant === "centered" ? "max-w-2xl" : "max-w-xl",
-          )}
-        >
-          {description}
-        </p>
-      )}
+      <p
+        className={cn("mb-8 text-lg leading-relaxed text-gray-200", variant === "centered" ? "max-w-2xl" : "max-w-xl")}
+      >
+        {subtitle}
+      </p>
 
       {(primaryCta || secondaryCta) && (
         <div
           className={cn("flex flex-col sm:flex-row gap-4", variant === "centered" ? "justify-center" : "justify-start")}
         >
           {primaryCta && (
-            <Button
-              size="lg"
-              className={theme.hero.cta.primary}
-              asChild={!!primaryCta.href}
-              onClick={primaryCta.onClick}
-            >
-              {primaryCta.href ? <a href={primaryCta.href}>{primaryCta.text}</a> : primaryCta.text}
+            <Button size="lg" className="bg-yellow-500 hover:bg-yellow-600 text-black" onClick={primaryCta.onClick}>
+              {primaryCta.text}
             </Button>
           )}
 
@@ -83,11 +61,10 @@ export function HeroSection({
             <Button
               size="lg"
               variant="outline"
-              className={theme.hero.cta.secondary}
-              asChild={!!secondaryCta.href}
+              className="border-white text-white hover:bg-white hover:text-black bg-transparent"
               onClick={secondaryCta.onClick}
             >
-              {secondaryCta.href ? <a href={secondaryCta.href}>{secondaryCta.text}</a> : secondaryCta.text}
+              {secondaryCta.text}
             </Button>
           )}
         </div>
@@ -97,7 +74,7 @@ export function HeroSection({
 
   if (variant === "split" && image) {
     return (
-      <section className={cn("py-12 sm:py-16 lg:py-20", theme.hero.background, className)}>
+      <section className={cn("py-12 sm:py-16 lg:py-20 bg-gray-900", className)}>
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>{renderContent()}</div>
@@ -115,7 +92,7 @@ export function HeroSection({
   }
 
   return (
-    <section className={cn("py-12 sm:py-16 lg:py-20", theme.hero.background, className)}>
+    <section className={cn("py-12 sm:py-16 lg:py-20 bg-gray-900", className)}>
       <Container>
         <div className={cn(variant === "centered" ? "text-center" : "max-w-4xl")}>{renderContent()}</div>
 
@@ -128,3 +105,6 @@ export function HeroSection({
     </section>
   )
 }
+
+// Named export for compatibility
+export { HeroSection }

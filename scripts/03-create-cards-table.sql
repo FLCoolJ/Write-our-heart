@@ -1,15 +1,13 @@
 -- Create cards table for tracking card orders
 CREATE TABLE IF NOT EXISTS cards (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  heart_id UUID REFERENCES hearts(id) ON DELETE CASCADE,
-  occasion VARCHAR(100) NOT NULL,
-  message TEXT NOT NULL,
-  card_type VARCHAR(50) DEFAULT 'standard',
-  status VARCHAR(50) DEFAULT 'draft',
-  delivery_date DATE,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  heart_id INTEGER REFERENCES hearts(id) ON DELETE SET NULL,
+  occasion VARCHAR(255),
+  poem_text TEXT,
+  status VARCHAR(50) NOT NULL DEFAULT 'Pending',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  shipped_at TIMESTAMP WITH TIME ZONE
 );
 
 -- Enable Row Level Security

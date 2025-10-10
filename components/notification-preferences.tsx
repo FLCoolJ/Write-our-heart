@@ -1,180 +1,81 @@
 "use client"
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Switch } from "@/components/ui/switch"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import { Bell, Mail, Phone } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
+import { Button } from "@/components/ui/button"
+import { useState } from "react"
 
-interface NotificationPreference {
-  email: boolean
-  sms: boolean
-}
-
-interface NotificationPreferences {
-  cardScheduled: NotificationPreference
-  cardPrinted: NotificationPreference
-  cardShipped: NotificationPreference
-  subscriptionRenewal: NotificationPreference
-  specialOffers: NotificationPreference
-}
-
-interface NotificationPreferencesProps {
-  initialPreferences?: Partial<NotificationPreferences>
-  onSave?: (preferences: NotificationPreferences) => void
-}
-
-export function NotificationPreferences({ initialPreferences, onSave }: NotificationPreferencesProps) {
-  const [preferences, setPreferences] = useState<NotificationPreferences>({
-    cardScheduled: { email: true, sms: false },
-    cardPrinted: { email: true, sms: true },
-    cardShipped: { email: true, sms: true },
-    subscriptionRenewal: { email: true, sms: false },
-    specialOffers: { email: true, sms: false },
-    ...initialPreferences,
+export function NotificationPreferences() {
+  const [emailNotifications, setEmailNotifications] = useState({
+    cardStatus: true,
+    subscriptionUpdates: true,
+    promotions: false,
   })
 
-  const handleToggle = (
-    category: keyof NotificationPreferences,
-    channel: keyof NotificationPreference,
-    value: boolean,
-  ) => {
-    setPreferences((prev) => ({
-      ...prev,
-      [category]: {
-        ...prev[category],
-        [channel]: value,
-      },
-    }))
+  const [smsNotifications, setSmsNotifications] = useState({
+    cardStatus: true,
+  })
+
+  const handleEmailChange = (id: keyof typeof emailNotifications) => {
+    setEmailNotifications((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
-  const handleSave = () => {
-    onSave?.(preferences)
+  const handleSmsChange = (id: keyof typeof smsNotifications) => {
+    setSmsNotifications((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center">
-          <Bell className="mr-2 h-5 w-5" />
-          Notification Preferences
-        </CardTitle>
+        <CardTitle>Notification Preferences</CardTitle>
+        <CardDescription>Manage how you receive updates from us.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-4 items-center">
-            <div className="col-span-1"></div>
-            <div className="flex items-center justify-center">
-              <Mail className="mr-1 h-4 w-4" />
-              <Label>Email</Label>
-            </div>
-            <div className="flex items-center justify-center">
-              <Phone className="mr-1 h-4 w-4" />
-              <Label>SMS</Label>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 items-center">
-            <div>
-              <p className="font-medium">Card Scheduled</p>
-              <p className="text-sm text-gray-500">When your card is scheduled for printing</p>
-            </div>
-            <div className="flex justify-center">
+        <div>
+          <h3 className="font-semibold mb-4">Email Notifications</h3>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="email-card-status">Card Status Updates</Label>
               <Switch
-                checked={preferences.cardScheduled.email}
-                onCheckedChange={(checked) => handleToggle("cardScheduled", "email", checked)}
+                id="email-card-status"
+                checked={emailNotifications.cardStatus}
+                onCheckedChange={() => handleEmailChange("cardStatus")}
               />
             </div>
-            <div className="flex justify-center">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="email-subscription">Subscription & Billing</Label>
               <Switch
-                checked={preferences.cardScheduled.sms}
-                onCheckedChange={(checked) => handleToggle("cardScheduled", "sms", checked)}
+                id="email-subscription"
+                checked={emailNotifications.subscriptionUpdates}
+                onCheckedChange={() => handleEmailChange("subscriptionUpdates")}
               />
             </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 items-center">
-            <div>
-              <p className="font-medium">Card Printed</p>
-              <p className="text-sm text-gray-500">When your card has been printed</p>
-            </div>
-            <div className="flex justify-center">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="email-promotions">Promotions & News</Label>
               <Switch
-                checked={preferences.cardPrinted.email}
-                onCheckedChange={(checked) => handleToggle("cardPrinted", "email", checked)}
-              />
-            </div>
-            <div className="flex justify-center">
-              <Switch
-                checked={preferences.cardPrinted.sms}
-                onCheckedChange={(checked) => handleToggle("cardPrinted", "sms", checked)}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 items-center">
-            <div>
-              <p className="font-medium">Card Shipped</p>
-              <p className="text-sm text-gray-500">When your card has been shipped</p>
-            </div>
-            <div className="flex justify-center">
-              <Switch
-                checked={preferences.cardShipped.email}
-                onCheckedChange={(checked) => handleToggle("cardShipped", "email", checked)}
-              />
-            </div>
-            <div className="flex justify-center">
-              <Switch
-                checked={preferences.cardShipped.sms}
-                onCheckedChange={(checked) => handleToggle("cardShipped", "sms", checked)}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 items-center">
-            <div>
-              <p className="font-medium">Subscription Renewal</p>
-              <p className="text-sm text-gray-500">When your subscription renews</p>
-            </div>
-            <div className="flex justify-center">
-              <Switch
-                checked={preferences.subscriptionRenewal.email}
-                onCheckedChange={(checked) => handleToggle("subscriptionRenewal", "email", checked)}
-              />
-            </div>
-            <div className="flex justify-center">
-              <Switch
-                checked={preferences.subscriptionRenewal.sms}
-                onCheckedChange={(checked) => handleToggle("subscriptionRenewal", "sms", checked)}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 items-center">
-            <div>
-              <p className="font-medium">Special Offers</p>
-              <p className="text-sm text-gray-500">Promotions and new features</p>
-            </div>
-            <div className="flex justify-center">
-              <Switch
-                checked={preferences.specialOffers.email}
-                onCheckedChange={(checked) => handleToggle("specialOffers", "email", checked)}
-              />
-            </div>
-            <div className="flex justify-center">
-              <Switch
-                checked={preferences.specialOffers.sms}
-                onCheckedChange={(checked) => handleToggle("specialOffers", "sms", checked)}
+                id="email-promotions"
+                checked={emailNotifications.promotions}
+                onCheckedChange={() => handleEmailChange("promotions")}
               />
             </div>
           </div>
         </div>
-
-        <div className="flex justify-end">
-          <Button onClick={handleSave} className="bg-yellow-500 hover:bg-yellow-600 text-black">
-            Save Preferences
-          </Button>
+        <div>
+          <h3 className="font-semibold mb-4">SMS Notifications</h3>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="sms-card-status">Card Status Updates</Label>
+              <Switch
+                id="sms-card-status"
+                checked={smsNotifications.cardStatus}
+                onCheckedChange={() => handleSmsChange("cardStatus")}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="pt-4">
+          <Button>Save Preferences</Button>
         </div>
       </CardContent>
     </Card>

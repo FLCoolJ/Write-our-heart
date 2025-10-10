@@ -17,6 +17,15 @@ export function getTheme(subdomain: "main" | "beta" = "main") {
         primary: "bg-yellow-500 hover:bg-yellow-600 text-black",
       },
     },
+    hero: {
+      background: "bg-gray-900",
+      title: "text-white",
+      subtitle: "text-gray-200",
+      cta: {
+        primary: "bg-yellow-500 hover:bg-yellow-600 text-black",
+        secondary: "border-white text-white hover:bg-white hover:text-black",
+      },
+    },
   }
 }
 

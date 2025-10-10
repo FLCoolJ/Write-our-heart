@@ -1,34 +1,19 @@
-import { Card, CardContent } from "@/components/ui/card"
-import { Users, Edit, CheckCircle } from "lucide-react"
-
 interface HowItWorksStepProps {
-  number: string
+  step: number
   title: string
   description: string
-  icon: "Users" | "Edit" | "CheckCircle"
 }
 
-const iconMap = {
-  Users,
-  Edit,
-  CheckCircle,
-}
-
-export default function HowItWorksStep({ number, title, description, icon }: HowItWorksStepProps) {
-  const IconComponent = iconMap[icon]
-
+export default function HowItWorksStep({ step, title, description }: HowItWorksStepProps) {
   return (
-    <Card className="bg-gray-900 border border-gray-800 hover:border-yellow-500/50 transition-colors">
-      <CardContent className="p-8 text-center">
-        <div className="w-16 h-16 rounded-full bg-yellow-500 text-black flex items-center justify-center mb-6 mx-auto">
-          <span className="font-bold text-xl">{number}</span>
+    <div className="space-y-3 text-center">
+      <div className="flex items-center justify-center gap-4">
+        <div className="bg-yellow-500 text-black rounded-full h-10 w-10 flex items-center justify-center font-bold text-xl flex-shrink-0">
+          {step}
         </div>
-        <div className="mb-4">
-          <IconComponent className="h-8 w-8 text-yellow-500 mx-auto" />
-        </div>
-        <h3 className="text-xl font-bold mb-4">{title}</h3>
-        <p className="text-gray-400">{description}</p>
-      </CardContent>
-    </Card>
+        <h3 className="text-2xl font-bold">{title}</h3>
+      </div>
+      <p className="text-lg text-gray-400">{description}</p>
+    </div>
   )
 }

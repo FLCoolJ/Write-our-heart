@@ -1,17 +1,12 @@
 -- Create hearts table for recipient information
 CREATE TABLE IF NOT EXISTS hearts (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  name VARCHAR(255) NOT NULL,
-  relationship VARCHAR(100),
-  birthday DATE,
-  anniversary DATE,
-  address TEXT,
-  phone VARCHAR(20),
-  email VARCHAR(255),
-  notes TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  recipient_name VARCHAR(255) NOT NULL,
+  relationship VARCHAR(255),
+  sentiments TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Enable Row Level Security

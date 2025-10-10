@@ -2,183 +2,223 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, ChevronDown, Shield, Lock } from "lucide-react"
+import { ArrowLeft, ChevronDown } from "lucide-react"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
+import BetaBanner from "@/components/beta-banner"
+import { PageLayout } from "@/components/shared/page-layout"
+import { HeroSection } from "@/components/shared/hero-section"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+
+const faqCategories = [
+  {
+    title: "Getting Started",
+    questions: [
+      {
+        question: "How do I join the beta program?",
+        answer:
+          "Simply click the 'Join Beta' button on our homepage and fill out the signup form. We'll send you an invitation with access details within 24-48 hours.",
+      },
+      {
+        question: "What's included in the beta program?",
+        answer:
+          "Beta users get early access to our platform, the ability to create and send personalized poetry cards, and special beta pricing. You'll also help shape our service with your feedback.",
+      },
+      {
+        question: "Is there a cost for the beta program?",
+        answer:
+          "Yes, beta access is $15/month for unlimited cards. This is significantly discounted from our planned launch pricing of $29/month.",
+      },
+      {
+        question: "When does beta start?",
+        answer: "We're launching with the first 50 sign-ups on October 15th, 2025",
+      },
+      {
+        question: "How long is beta?",
+        answer: "3 months, then we launch publicly in January 2026",
+      },
+      {
+        question: "Can I cancel?",
+        answer: "Anytime, but your locked-in founding pricing ends if you cancel",
+      },
+      {
+        question: "What if I hate my card?",
+        answer: "We rewrite it free or give you a full refund - your satisfaction guaranteed",
+      },
+    ],
+  },
+  {
+    title: "Card Creation & Delivery",
+    questions: [
+      {
+        question: "How does the personalized poetry work?",
+        answer:
+          "You provide details about the recipient, occasion, and your relationship. Our AI creates custom poetry based on this information, which you can review and edit before finalizing your card.",
+      },
+      {
+        question: "What occasions do you support?",
+        answer:
+          "We support all major occasions including birthdays, anniversaries, Valentine's Day, Mother's Day, graduations, weddings, sympathy, thank you cards, and more. You can also create cards for any custom occasion.",
+      },
+      {
+        question: "Can I edit the poetry before sending?",
+        answer:
+          "You can review, edit, and personalize the generated poetry to ensure it perfectly captures your sentiment before finalizing your card.",
+      },
+    ],
+  },
+  {
+    title: "Delivery & Timing",
+    questions: [
+      {
+        question: "How long does delivery take?",
+        answer:
+          "We print and mail cards every Tuesday. Cards ordered by Monday will be printed that week and typically arrive within 3-5 business days via USPS.",
+      },
+      {
+        question: "Can I schedule cards in advance?",
+        answer:
+          "Yes! You can create cards and schedule them to be sent on specific dates. This is perfect for birthdays, anniversaries, and other recurring occasions.",
+      },
+      {
+        question: "Do you deliver internationally?",
+        answer:
+          "Currently, we only deliver within the United States. International delivery is planned for future releases.",
+      },
+    ],
+  },
+  {
+    title: "Poetry & Personalization",
+    questions: [
+      {
+        question: "How personal is the poetry?",
+        answer:
+          "Very personal! The poetry is generated based on your specific relationship details, shared memories, and the recipient's interests that you provide.",
+      },
+      {
+        question: "What if I don't like the generated poetry?",
+        answer:
+          "You can regenerate the poetry with different inputs, edit it manually, or even write your own. We want you to be completely satisfied with your card.",
+      },
+      {
+        question: "Can I save favorite poems for future use?",
+        answer: "Yes, you can save poems and card templates to reuse or modify for future occasions.",
+      },
+    ],
+  },
+  {
+    title: "Account & Billing",
+    questions: [
+      {
+        question: "How does billing work?",
+        answer:
+          "Beta users pay $15/month for unlimited cards. Billing is automatic and you can cancel anytime. At launch, pricing will be $29/month for unlimited cards.",
+      },
+      {
+        question: "Can I cancel anytime?",
+        answer:
+          "Yes, you can cancel your subscription at any time. You'll continue to have access until the end of your current billing period.",
+      },
+      {
+        question: "What happens to my data if I cancel?",
+        answer:
+          "Your account data is preserved for 90 days after cancellation in case you want to reactivate. After that, it's permanently deleted.",
+      },
+    ],
+  },
+  {
+    title: "Technical Support",
+    questions: [
+      {
+        question: "What if I have technical issues?",
+        answer:
+          "Contact our support team through the contact form or email us directly. We typically respond within 24 hours during the beta period.",
+      },
+      {
+        question: "Is my personal information secure?",
+        answer:
+          "Yes, we use industry-standard encryption and security measures to protect your personal information and payment details.",
+      },
+      {
+        question: "Can I import contacts from other services?",
+        answer:
+          "Yes, you can import contacts from CSV files or connect with popular contact services to easily add your recipients.",
+      },
+    ],
+  },
+]
+
+const faqs = [
+  {
+    question: "How does the personalization process work?",
+    answer:
+      "You provide us with details about the recipient, your relationship, and any specific memories or feelings you want to convey through a simple form. Our team of talented poets then uses this information to craft a unique, heartfelt poem just for you.",
+  },
+  {
+    question: "Can I review the poem before it's printed?",
+    answer:
+      "Yes! For every card, we send you the poem for approval. You can request revisions to ensure it perfectly captures your sentiment before we print and ship it.",
+  },
+  {
+    question: "What is included with each card?",
+    answer:
+      "Each order includes the personalized poetry card printed on high-quality cardstock, a matching envelope, and standard US postage. It arrives ready to be sent or given to your loved one.",
+  },
+  {
+    question: "How long does it take to receive my card?",
+    answer:
+      "The process, from writing to approval and shipping, typically takes 5-7 business days. We also offer expedited options at checkout.",
+  },
+  {
+    question: 'What is a "Heart"?',
+    answer:
+      'A "Heart" is a digital space where you can save all your feelings, memories, and inside jokes for a specific person. You can add to it over time and use it as inspiration for multiple cards for that person, making each new card even more personal.',
+  },
+]
 
 export default function FAQPage() {
-  const faqCategories = [
-    {
-      title: "Getting Started",
-      questions: [
-        {
-          question: "How do I join the waiting list?",
-          answer:
-            "Click 'Join Waiting List' to be notified when Write Our Heart goes live. You'll be among the first to access our personalized poetry card service.",
-        },
-      ],
-    },
-    {
-      title: "Fair Use & Anti-Gaming",
-      questions: [
-        {
-          question: "What's your fair use policy?",
-          answer:
-            "We limit 3 cards per recipient address per month, require USPS address validation, allow one account per billing address, and charge early cancellation fees if >75% of monthly cards are used before canceling.",
-        },
-        {
-          question: "Why do you have an early cancellation fee?",
-          answer:
-            "If you use >75% of monthly cards then cancel, we charge 50% of your monthly fee. This prevents abuse where users consume all cards immediately then cancel, which would be unsustainable for our service.",
-        },
-        {
-          question: "Can I have multiple accounts?",
-          answer:
-            "No, we allow one account per billing address, verified by payment method and email verification. Multiple accounts will be merged or suspended to ensure fair usage for all subscribers.",
-        },
-        {
-          question: "How do you prevent address abuse?",
-          answer:
-            "All addresses are validated through USPS API before printing. We limit 3 cards per recipient address per month and flag suspicious patterns like multiple cards to the same address from different accounts.",
-        },
-      ],
-    },
-    {
-      title: "Security & Privacy",
-      questions: [
-        {
-          question: "How secure is my payment information?",
-          answer:
-            "We use Stripe for payment processing with bank-level security, PCI DSS compliance, and 256-bit SSL encryption. Your payment details are never stored on our servers - they're securely tokenized by Stripe.",
-        },
-        {
-          question: "What about data protection and privacy?",
-          answer:
-            "We follow GDPR and CCPA privacy standards. Your personal data is encrypted at rest and in transit, stored securely, and never sold to third parties. You can request data deletion at any time.",
-        },
-        {
-          question: "Do you have SSL certification?",
-          answer:
-            "Yes, our entire platform uses 256-bit SSL/TLS encryption (https://) to protect all data transmission. You'll see the lock icon in your browser when using our site.",
-        },
-        {
-          question: "How do you validate addresses?",
-          answer:
-            "We use USPS Address Validation API to verify all recipient addresses before printing. This ensures accurate delivery and prevents fraudulent or fake addresses from being used.",
-        },
-        {
-          question: "What data do you collect and why?",
-          answer:
-            "We collect: email (for account access), billing info (for payments), recipient addresses (for delivery), IP addresses (for security), and card preferences (for personalization). All data is used solely for service delivery and fraud prevention.",
-        },
-        {
-          question: "Can I delete my account and data?",
-          answer:
-            "Yes, you can request complete account deletion through our contact form. We'll permanently delete all your personal data within 30 days, except what's legally required for tax/payment records (kept for 7 years).",
-        },
-      ],
-    },
-    {
-      title: "Card Creation & Delivery",
-      questions: [
-        {
-          question: "How does personalized poetry work?",
-          answer:
-            "Provide recipient details, occasion, and relationship info. Our system creates custom poetry, which we format into premium greeting cards with professional printing and mailing.",
-        },
-        {
-          question: "What occasions do you support?",
-          answer:
-            "All major occasions: birthdays, anniversaries, holidays, graduations, weddings, sympathy, thank you, congratulations, and custom occasions you specify.",
-        },
-        {
-          question: "Can I edit poetry before sending?",
-          answer:
-            "Currently our team handles poetry creation. Enterprise subscribers will get self-service editing capabilities after launch. Contact support for adjustments.",
-        },
-      ],
-    },
-    {
-      title: "Delivery & Timing",
-      questions: [
-        {
-          question: "How long does delivery take?",
-          answer:
-            "Once the cards are printed and mailed within a couple days going through the USPS within 3-5 business days.",
-        },
-        {
-          question: "Can I schedule cards in advance?",
-          answer:
-            "Yes! Schedule cards for specific dates up to 6 months ahead. Perfect for birthdays, anniversaries, and recurring occasions. Cards expire 2 months after creation if unused.",
-        },
-        {
-          question: "Do you deliver internationally?",
-          answer: "During the beta process no international mail but when we go live you will have that opportunity.",
-        },
-      ],
-    },
-    {
-      title: "Account & Billing",
-      questions: [
-        {
-          question: "Why do cards expire after 2 months?",
-          answer:
-            "Card expiration prevents hoarding, ensures timely content, and helps us manage printing costs. It encourages regular use rather than accumulating cards for bulk sending.",
-        },
-        {
-          question: "What happens to unused cards?",
-          answer:
-            "Unused cards expire after 2 months. This policy ensures fresh content and prevents system abuse while giving you reasonable flexibility for scheduling.",
-        },
-      ],
-    },
-    {
-      title: "Technical Support",
-      questions: [
-        {
-          question: "What if I have technical issues?",
-          answer:
-            "Contact support via our contact form or email. We respond within 24 hours. Include your account email and detailed description of the issue.",
-        },
-        {
-          question: "Is my information secure?",
-          answer:
-            "Yes, we use industry-standard encryption, secure payment processing, and strict data protection. Recipient addresses are validated and encrypted for security.",
-        },
-        {
-          question: "Can I import my contacts?",
-          answer:
-            "Yes, import from CSV files or connect with popular contact services. All imported addresses go through our validation system before cards can be sent.",
-        },
-      ],
-    },
-  ]
-
   return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="max-w-4xl mx-auto py-12 px-4">
-        <div className="mb-8">
-          <Link href="/" className="inline-flex items-center text-gray-400 hover:text-yellow-500">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to home
-          </Link>
+    <PageLayout>
+      <HeroSection title="Frequently Asked Questions" subtitle="Have questions? We have answers." />
+      <div className="container mx-auto px-4 py-16">
+        <div className="max-w-3xl mx-auto">
+          <Accordion type="single" collapsible className="w-full">
+            {faqs.map((faq, index) => (
+              <AccordionItem value={`item-${index}`} key={index}>
+                <AccordionTrigger className="text-lg text-left">{faq.question}</AccordionTrigger>
+                <AccordionContent className="text-base text-gray-600">{faq.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
+      </div>
+      <div className="min-h-screen bg-black text-white">
+        <BetaBanner />
+        <Navbar />
 
-        {/* Header */}
-        <div className="text-center mb-16">
-          <Badge className="bg-yellow-500 text-black px-3 py-1 text-sm mb-4">Help Center</Badge>
-          <h1 className="text-4xl md:text-6xl font-bold mb-6">Frequently Asked Questions</h1>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            Find answers to common questions about Write Our Heart, including our security, privacy, and anti-gaming
-            measures.
-          </p>
-        </div>
+        <div className="max-w-4xl mx-auto py-12 px-4">
+          <div className="mb-8">
+            <Link href="/" className="inline-flex items-center text-gray-400 hover:text-yellow-500">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to home
+            </Link>
+          </div>
 
-        {/* FAQ Categories */}
-        <div className="space-y-8">
-          {faqCategories.map((category, categoryIndex) => (
-            <div key={categoryIndex}>
-              <Card className="bg-gray-900 border border-gray-800">
+          {/* Header */}
+          <div className="text-center mb-16">
+            <Badge className="bg-yellow-500 text-black px-3 py-1 text-sm mb-4">Help Center</Badge>
+            <h1 className="text-4xl md:text-6xl font-bold mb-6">Frequently Asked Questions</h1>
+            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+              Find answers to common questions about Write Our Heart. Can't find what you're looking for? Contact our
+              support team.
+            </p>
+          </div>
+
+          {/* FAQ Categories */}
+          <div className="space-y-8">
+            {faqCategories.map((category, categoryIndex) => (
+              <Card key={categoryIndex} className="bg-gray-900 border-gray-800">
                 <CardHeader>
                   <CardTitle className="text-2xl text-yellow-500">{category.title}</CardTitle>
                 </CardHeader>
@@ -196,84 +236,34 @@ export default function FAQPage() {
                   ))}
                 </CardContent>
               </Card>
+            ))}
+          </div>
 
-              {/* Security & Privacy Boxes - Only show after Security & Privacy section */}
-              {category.title === "Security & Privacy" && (
-                <div className="mt-6 space-y-4">
-                  {/* Security Notice */}
-                  <Card className="bg-green-900/20 border border-green-700">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-3 mb-4">
-                        <Lock className="h-6 w-6 text-green-400" />
-                        <h3 className="text-xl font-bold text-green-400">Security & Privacy</h3>
-                      </div>
-                      <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-300">
-                        <div>
-                          <p>• 256-bit SSL encryption (https://)</p>
-                          <p>• Stripe PCI DSS compliant payments</p>
-                          <p>• GDPR & CCPA privacy compliance</p>
-                        </div>
-                        <div>
-                          <p>• USPS address validation</p>
-                          <p>• Data encrypted at rest & in transit</p>
-                          <p>• No data sold to third parties</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Fair Use Notice */}
-                  <Card className="bg-red-900/20 border border-red-700">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-3 mb-4">
-                        <Shield className="h-6 w-6 text-red-400" />
-                        <h3 className="text-xl font-bold text-red-400">Fair Use Policy</h3>
-                      </div>
-                      <div className="grid md:grid-cols-2 gap-4 text-sm text-gray-300">
-                        <div>
-                          <p>• One account per billing address</p>
-                          <p>• Early cancellation fees apply for heavy usage</p>
-                          <p>• 3 cards max per recipient address/month</p>
-                        </div>
-                        <div>
-                          <p>• USPS address validation required</p>
-                          <p>• Cards expire after 2 months</p>
-                          <p>• Account activity monitored</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+          {/* Contact Support */}
+          <div className="mt-16 text-center">
+            <Card className="bg-gradient-to-br from-yellow-500 to-yellow-600 text-black border-0">
+              <CardContent className="p-8">
+                <h2 className="text-2xl font-bold mb-4">Still Have Questions?</h2>
+                <p className="text-lg mb-6">
+                  Our support team is here to help you get the most out of Write Our Heart.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Link href="/contact">
+                    <Button className="bg-black hover:bg-gray-800 text-white">Contact Support</Button>
+                  </Link>
+                  <Link href="/beta-signup">
+                    <Button variant="outline" className="border-black text-black hover:bg-black/10 bg-transparent">
+                      Join Beta Program
+                    </Button>
+                  </Link>
                 </div>
-              )}
-            </div>
-          ))}
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
-        {/* Contact Support */}
-        <div className="mt-16 text-center">
-          <Card className="bg-gradient-to-br from-yellow-500 to-yellow-600 text-black border-0">
-            <CardContent className="p-8">
-              <h2 className="text-2xl font-bold mb-4">Still Have Questions?</h2>
-              <p className="text-lg mb-6">
-                Our support team is here to help you understand our security policies and get the most out of Write Our
-                Heart.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/contact">
-                  <Button className="bg-black hover:bg-gray-800 text-white">Contact Support</Button>
-                </Link>
-                <button onClick={() => window.dispatchEvent(new Event('openBetaPopup'))}>
-                  <Button variant="outline" className="border-black text-black hover:bg-black/10">
-                    Join Waiting List
-                  </Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <Footer />
       </div>
-
-      <Footer />
-    </div>
+    </PageLayout>
   )
 }

@@ -1,35 +1,63 @@
-"use client"
+import { PageLayout } from "@/components/shared/page-layout"
+import { HeroSection } from "@/components/shared/hero-section"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { CheckCircle } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import Stripe from "stripe"
+import { notFound } from "next/navigation"
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
-export default function SuccessPage() {
-  const router = useRouter()
+export default async function SubscriptionSuccessPage({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | string[] | undefined }
+}) {
+  const sessionId = searchParams.session_id as string
 
-  useEffect(() => {
-    // Optional: You can add a timer to redirect the user after a few seconds
-    const timer = setTimeout(() => {
-      router.push("/") // Redirect to the home page or a relevant page
-    }, 5000)
+  if (!sessionId) {
+    notFound()
+  }
 
-    return () => clearTimeout(timer) // Clear the timer if the component unmounts
-  }, [router])
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId)
+    if (session.status !== "complete") {
+      // This can happen if the user navigates here directly without completing payment
+      return notFound()
+    }
+  } catch (error) {
+    console.error("Invalid session ID:", error)
+    return notFound()
+  }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded shadow-md w-full max-w-md">
-        <h1 className="text-2xl font-semibold text-green-600 mb-4">Welcome to Write Our Heart!</h1>
-        <p className="text-gray-700 mb-4">Thank you for subscribing! Your payment has been processed successfully.</p>
-        <p className="text-gray-700 mb-4">You now have access to all website features.</p>
-        <p className="text-gray-700 mb-4">Your subscription will be automatically renewed at the website pricing.</p>
-        <p className="text-gray-700 mb-4">We're excited to have you on board!</p>
-        <button
-          onClick={() => router.push("/")}
-          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-        >
-          Join Waiting List
-        </button>
+    <PageLayout>
+      <HeroSection title="Subscription Successful!" subtitle="Welcome aboard! We're thrilled to have you." />
+      <div className="container mx-auto px-4 py-16">
+        <Card className="max-w-2xl mx-auto text-center">
+          <CardHeader>
+            <div className="mx-auto bg-green-100 rounded-full p-4 w-fit">
+              <CheckCircle className="w-12 h-12 text-green-600" />
+            </div>
+            <CardTitle className="mt-4">You're All Set!</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-lg">
+              Your subscription is now active. You can start creating Hearts and ordering personalized cards right away.
+            </p>
+            <p>We've sent a confirmation email with your subscription details to your inbox.</p>
+            <div className="flex justify-center space-x-4 pt-4">
+              <Button asChild>
+                <Link href="/dashboard">Go to My Dashboard</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/onboarding-1">Create Your First Heart</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </PageLayout>
   )
 }

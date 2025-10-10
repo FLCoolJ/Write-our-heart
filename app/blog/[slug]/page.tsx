@@ -1,5 +1,7 @@
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { PageLayout } from "@/components/shared/page-layout"
+import { notFound } from "next/navigation"
+import Image from "next/image"
 
 // Static blog post data
 const blogPosts = {
@@ -8,6 +10,7 @@ const blogPosts = {
     date: "May 28, 2024",
     author: "Emma Johnson",
     category: "Featured Article",
+    image: "/images/personalized-card.png",
     content: `
       <p>In today's digital age, where communication is often reduced to quick texts and emoji-filled messages, the power of a physical, personalized greeting card stands out more than ever before.</p>
       
@@ -36,6 +39,7 @@ const blogPosts = {
     date: "May 21, 2024",
     author: "Michael Chen",
     category: "Inspiration",
+    image: "/images/occasion-card.png",
     content: `
       <p>We all know to send cards for birthdays and major holidays, but there are many other meaningful occasions that deserve recognition. Here are five often-overlooked occasions that are perfect for sending a personalized greeting card:</p>
       
@@ -63,6 +67,7 @@ const blogPosts = {
     date: "May 14, 2024",
     author: "David Wilson",
     category: "Behind the Scenes",
+    image: "/images/printing-process.png",
     content: `
       <p>Have you ever wondered how your personalized greeting cards come to life? At Write Our Heart, we take pride in our printing process that ensures every card is of the highest quality. Here's a behind-the-scenes look at how we bring your personalized poetry to life:</p>
       
@@ -93,6 +98,7 @@ const blogPosts = {
     date: "May 7, 2024",
     author: "Jessica Martinez",
     category: "Customer Stories",
+    image: "/images/sarah-story.png",
     content: `
       <p>Sarah K., a marketing director from Boston, was one of our early beta users. Her story perfectly illustrates how Write Our Heart can help maintain meaningful connections despite busy schedules and long distances.</p>
       
@@ -117,10 +123,46 @@ const blogPosts = {
     `,
     relatedPosts: ["five-occasions-you-shouldnt-miss", "behind-the-scenes-printing-process"],
   },
+  "the-power-of-a-handwritten-note": {
+    title: "The Power of a Handwritten Note in a Digital Age",
+    date: "May 15, 2025",
+    author: "Jane Doe",
+    category: "Digital Age",
+    image: "/images/wedding-card.png",
+    content: `
+      <p>In a world saturated with emails, texts, and social media notifications, the handwritten note stands out as a powerful gesture of thoughtfulness and care. It’s a tangible piece of connection in an increasingly intangible world.</p>
+      <h2 class="text-2xl font-bold mt-6 mb-3">Why It Matters More Than Ever</h2>
+      <p>Receiving a physical card in the mail creates a unique experience. It requires effort from the sender—choosing the card, writing the message, and mailing it—which communicates a level of care that a quick digital message cannot replicate. This effort is felt and appreciated by the recipient.</p>
+      <h2 class="text-2xl font-bold mt-6 mb-3">Making It Personal</h2>
+      <p>The true magic of a handwritten note lies in its personalization. It’s not just about the ink on the paper, but the heart behind the words. That's where services like Write Our Heart come in, helping you find the perfect words to express your unique feelings, making the gesture even more special.</p>
+    `,
+    relatedPosts: [],
+  },
+}
+
+// Mock function to get blog post data
+async function getPost(slug: string) {
+  const posts = [
+    {
+      slug: "the-power-of-a-handwritten-note",
+      title: "The Power of a Handwritten Note in a Digital Age",
+      author: "Jane Doe",
+      date: "May 15, 2025",
+      image: "/images/wedding-card.png",
+      content: `
+        <p>In a world saturated with emails, texts, and social media notifications, the handwritten note stands out as a powerful gesture of thoughtfulness and care. It’s a tangible piece of connection in an increasingly intangible world.</p>
+        <h2 class="text-2xl font-bold mt-6 mb-3">Why It Matters More Than Ever</h2>
+        <p>Receiving a physical card in the mail creates a unique experience. It requires effort from the sender—choosing the card, writing the message, and mailing it—which communicates a level of care that a quick digital message cannot replicate. This effort is felt and appreciated by the recipient.</p>
+        <h2 class="text-2xl font-bold mt-6 mb-3">Making It Personal</h2>
+        <p>The true magic of a handwritten note lies in its personalization. It’s not just about the ink on the paper, but the heart behind the words. That's where services like Write Our Heart come in, helping you find the perfect words to express your unique feelings, making the gesture even more special.</p>
+      `,
+    },
+  ]
+  return posts.find((p) => p.slug === slug) || blogPosts[slug]
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const post = blogPosts[params.slug]
+  const post = await getPost(params.slug)
 
   if (!post) {
     return {
@@ -135,102 +177,61 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 }
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
-  const post = blogPosts[params.slug]
+export default async function BlogPostPage({ params }: { params: { slug: string } }) {
+  const post = await getPost(params.slug)
 
   if (!post) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">Post Not Found</h1>
-        <p className="text-gray-600 mb-8">The blog post you're looking for doesn't exist or has been removed.</p>
-        <Link href="/blog" className="text-yellow-500 hover:text-yellow-600 inline-flex items-center">
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog
-        </Link>
-      </div>
-    )
+    notFound()
   }
 
   const relatedPostsData = post.relatedPosts.map((slug) => blogPosts[slug])
 
   return (
-    <div className="bg-white min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        {/* Back to blog link */}
-        <Link href="/blog" className="text-yellow-500 hover:text-yellow-600 inline-flex items-center mb-8">
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back to Blog
-        </Link>
-
-        {/* Article header */}
-        <div className="mb-8">
-          <div className="text-yellow-500 font-semibold text-sm uppercase tracking-wide mb-2">{post.category}</div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">{post.title}</h1>
-          <div className="flex items-center text-gray-600">
-            <span className="mr-4">{post.date}</span>
-            <span>By {post.author}</span>
-          </div>
-        </div>
-
-        {/* Article content */}
-        <div className="prose prose-lg max-w-none mb-12" dangerouslySetInnerHTML={{ __html: post.content }} />
-
-        {/* Share buttons */}
-        <div className="border-t border-b border-gray-200 py-6 mb-12">
-          <div className="flex items-center">
-            <span className="text-gray-700 font-medium mr-4">Share this article:</span>
-            <div className="flex space-x-4">
-              <button className="text-gray-600 hover:text-yellow-500">Twitter</button>
-              <button className="text-gray-600 hover:text-yellow-500">Facebook</button>
-              <button className="text-gray-600 hover:text-yellow-500">LinkedIn</button>
-              <button className="text-gray-600 hover:text-yellow-500">Email</button>
+    <PageLayout>
+      <div className="container mx-auto px-4 py-16">
+        <article className="max-w-3xl mx-auto">
+          <header className="mb-8">
+            <h1 className="text-4xl md:text-5xl font-extrabold mb-4">{post.title}</h1>
+            <p className="text-gray-500">
+              By {post.author} on {post.date}
+            </p>
+          </header>
+          <Image
+            src={post.image || "/placeholder.svg"}
+            alt={post.title}
+            width={800}
+            height={400}
+            className="rounded-lg mb-8 w-full object-cover"
+          />
+          <div className="prose lg:prose-xl max-w-none" dangerouslySetInnerHTML={{ __html: post.content }} />
+        </article>
+        {relatedPostsData.length > 0 && (
+          <div className="mb-12">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Related Articles</h2>
+            <div className="grid md:grid-cols-2 gap-8">
+              {relatedPostsData.map((relatedPost, index) => (
+                <div key={index} className="bg-white rounded-lg shadow-md overflow-hidden">
+                  <div className="p-6">
+                    <div className="text-yellow-500 font-semibold text-sm uppercase tracking-wide mb-2">
+                      {relatedPost.category}
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">{relatedPost.title}</h3>
+                    <p className="text-gray-600 mb-4">
+                      {relatedPost.content.substring(0, 100).replace(/<[^>]*>/g, "")}...
+                    </p>
+                    <Link
+                      href={`/blog/${relatedPost.slug}`}
+                      className="text-yellow-500 hover:text-yellow-600 font-medium"
+                    >
+                      Read More →
+                    </Link>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-
-        {/* Related posts */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Related Articles</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            {relatedPostsData.map((relatedPost, index) => (
-              <div key={index} className="bg-white rounded-lg shadow-md overflow-hidden">
-                <div className="p-6">
-                  <div className="text-yellow-500 font-semibold text-sm uppercase tracking-wide mb-2">
-                    {relatedPost.category}
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{relatedPost.title}</h3>
-                  <p className="text-gray-600 mb-4">
-                    {relatedPost.content.substring(0, 100).replace(/<[^>]*>/g, "")}...
-                  </p>
-                  <Link
-                    href={`/blog/${post.relatedPosts[index]}`}
-                    className="text-yellow-500 hover:text-yellow-600 font-medium"
-                  >
-                    Read More →
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Newsletter */}
-        <div className="bg-gray-100 rounded-lg p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Subscribe to Our Newsletter</h2>
-          <p className="text-gray-600 mb-6">Get the latest articles and tips delivered to your inbox.</p>
-          <form className="max-w-md mx-auto flex">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="flex-1 px-4 py-2 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-500"
-            />
-            <button
-              type="button"
-              className="bg-yellow-500 text-white px-6 py-2 rounded-r-lg hover:bg-yellow-600 transition-colors"
-            >
-              Subscribe
-            </button>
-          </form>
-        </div>
+        )}
       </div>
-    </div>
+    </PageLayout>
   )
 }

@@ -3,17 +3,21 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Heart, Calendar, Gift, Star } from "lucide-react"
+import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
+import BetaBanner from "@/components/beta-banner"
+import { PageLayout } from "@/components/shared/page-layout"
+import { HeroSection } from "@/components/shared/hero-section"
+import Image from "next/image"
 
-export default function SamplesPage() {
-  const sampleCards = [
-    {
-      id: 1,
-      title: "Valentine's Day Romance",
-      occasion: "Valentine's Day",
-      relationship: "Romantic Partner",
-      image: "/images/valentine-card-sample.png",
-      poetry: `Two hearts that beat as one today,
+const sampleCards = [
+  {
+    id: 1,
+    title: "Valentine's Day Romance",
+    occasion: "Valentine's Day",
+    relationship: "Romantic Partner",
+    image: "/images/valentine-card-sample.png",
+    poetry: `Two hearts that beat as one today,
 Like cardinals in love's sweet play.
 Among the roses, red and true,
 My heart belongs forever to you.
@@ -22,16 +26,16 @@ In every petal, every wing,
 I see the joy that love can bring.
 So on this day of hearts so dear,
 Know that you're my everything here.`,
-      description:
-        "A romantic Valentine's card featuring cardinals and roses with personalized poetry about eternal love.",
-    },
-    {
-      id: 2,
-      title: "Mother's Day Celebration",
-      occasion: "Mother's Day",
-      relationship: "Mother",
-      image: "/images/mothers-day-card.png",
-      poetry: `Your gentle hand has guided me,
+    description:
+      "A romantic Valentine's card featuring cardinals and roses with personalized poetry about eternal love.",
+  },
+  {
+    id: 2,
+    title: "Mother's Day Celebration",
+    occasion: "Mother's Day",
+    relationship: "Mother",
+    image: "/images/mothers-day-card.png",
+    poetry: `Your gentle hand has guided me,
 Through life's journey, endlessly.
 With tulips blooming all around,
 Your love makes my heart profound.
@@ -40,16 +44,15 @@ In silhouette against the sun,
 The bond we share cannot be undone.
 For all you've done, for all you are,
 You shine in my life like the brightest star.`,
-      description:
-        "A heartfelt Mother's Day card featuring a mother and child surrounded by beautiful tulips at sunset.",
-    },
-    {
-      id: 3,
-      title: "Wedding Congratulations",
-      occasion: "Wedding",
-      relationship: "Couple",
-      image: "/images/wedding-card.png",
-      poetry: `Two golden rings, two hearts combined,
+    description: "A heartfelt Mother's Day card featuring a mother and child surrounded by beautiful tulips at sunset.",
+  },
+  {
+    id: 3,
+    title: "Wedding Congratulations",
+    occasion: "Wedding",
+    relationship: "Couple",
+    image: "/images/wedding-card.png",
+    poetry: `Two golden rings, two hearts combined,
 A love so rare, so pure, refined.
 Red roses speak of passion true,
 As you both say, "I do, I do."
@@ -58,15 +61,15 @@ May your journey be filled with light,
 Your bond grow stronger day and night.
 Celebrating your eternal love and joy,
 A union nothing can destroy.`,
-      description: "An elegant wedding card with roses and gold rings celebrating the union of two hearts.",
-    },
-    {
-      id: 4,
-      title: "Thank You Appreciation",
-      occasion: "Thank You",
-      relationship: "Friend",
-      image: "/images/thank-you-card.png",
-      poetry: `Like sunflowers turning to the light,
+    description: "An elegant wedding card with roses and gold rings celebrating the union of two hearts.",
+  },
+  {
+    id: 4,
+    title: "Thank You Appreciation",
+    occasion: "Thank You",
+    relationship: "Friend",
+    image: "/images/thank-you-card.png",
+    poetry: `Like sunflowers turning to the light,
 Your friendship makes everything bright.
 Roses and blooms in warm embrace,
 Reflect the kindness in your face.
@@ -75,12 +78,56 @@ For your warm friendship, true and dear,
 For all the times you've been so near.
 This bouquet speaks what words cannot say,
 Thank you for brightening every day.`,
-      description: "A warm thank you card with sunflowers and roses expressing gratitude for a dear friend.",
-    },
-  ]
+    description: "A warm thank you card with sunflowers and roses expressing gratitude for a dear friend.",
+  },
+]
 
+const samples = [
+  {
+    title: "For a Mother's Day Card",
+    image: "/images/mothers-day-card.png",
+    poem: `For lessons taught, for battles fought,<br/>For every single loving thought.<br/>A garden planted in my soul,<br/>Your endless care has made me whole.`,
+  },
+  {
+    title: "For a Wedding Anniversary",
+    image: "/images/wedding-card.png",
+    poem: `Another year, a page we turn,<br/>A brighter flame, our passions burn.<br/>Through sun and storm, by my side,<br/>My constant love, my trusted guide.`,
+  },
+  {
+    title: "For a Simple Thank You",
+    image: "/images/thank-you-card.png",
+    poem: `A simple word, it feels too small,<br/>For you were there to catch my fall.<br/>Your kindness shone, a brilliant light,<br/>And made a heavy burden bright.`,
+  },
+]
+
+export default function SamplesPage() {
   return (
-    <div className="min-h-screen bg-black text-white">
+    <PageLayout>
+      <HeroSection title="Sample Poems & Cards" subtitle="See the kinds of heartfelt messages we can create for you." />
+      <div className="container mx-auto px-4 py-16">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {samples.map((sample) => (
+            <Card key={sample.title}>
+              <CardHeader>
+                <Image
+                  src={sample.image || "/placeholder.svg"}
+                  alt={sample.title}
+                  width={400}
+                  height={400}
+                  className="rounded-t-lg w-full object-cover aspect-square"
+                />
+                <CardTitle className="pt-4">{sample.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-center italic text-gray-600" dangerouslySetInnerHTML={{ __html: sample.poem }} />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+      <BetaBanner />
+      <Navbar />
+
       <div className="max-w-6xl mx-auto py-12 px-4">
         <div className="mb-8">
           <Link href="/" className="inline-flex items-center text-gray-400 hover:text-yellow-500">
@@ -168,7 +215,10 @@ Thank you for brightening every day.`,
                   </pre>
                 </div>
                 <p className="text-gray-400 text-sm mb-4">{card.description}</p>
-                <Button variant="outline" className="w-full border-yellow-500 text-yellow-500 hover:bg-yellow-500/10">
+                <Button
+                  variant="outline"
+                  className="w-full border-yellow-500 text-yellow-500 hover:bg-yellow-500/10 bg-transparent"
+                >
                   View Full Card
                 </Button>
               </CardContent>
@@ -229,7 +279,10 @@ Thank you for brightening every day.`,
                   <Button className="bg-black hover:bg-gray-800 text-white text-lg py-6 px-8">Join Beta Program</Button>
                 </Link>
                 <Link href="/how-it-works">
-                  <Button variant="outline" className="border-black text-black hover:bg-black/10 text-lg py-6 px-8">
+                  <Button
+                    variant="outline"
+                    className="border-black text-black hover:bg-black/10 text-lg py-6 px-8 bg-transparent"
+                  >
                     Learn How It Works
                   </Button>
                 </Link>
@@ -240,6 +293,6 @@ Thank you for brightening every day.`,
       </div>
 
       <Footer />
-    </div>
+    </PageLayout>
   )
 }

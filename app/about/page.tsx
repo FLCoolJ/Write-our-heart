@@ -1,33 +1,53 @@
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Heart, Users, Award, Mail } from "lucide-react"
+import { Heart, Users, Award, Mail } from "lucide-react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
 import BetaBanner from "@/components/beta-banner"
+import { PageLayout } from "@/components/shared/page-layout"
+import { HeroSection } from "@/components/shared/hero-section"
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-black text-white">
+    <PageLayout>
       <BetaBanner />
       <Navbar />
 
-      <div className="max-w-6xl mx-auto py-12 px-4">
-        <div className="mb-8">
-          <Link href="/" className="inline-flex items-center text-gray-400 hover:text-yellow-500">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to home
-          </Link>
-        </div>
+      <HeroSection title="Our Story" subtitle="From a simple idea to a heartfelt mission." />
 
-        {/* Header */}
-        <div className="text-center mb-16">
-          <Badge className="bg-yellow-500 text-black px-3 py-1 text-sm mb-4">Our Story</Badge>
-          <h1 className="text-4xl md:text-6xl font-bold mb-6">About Write Our Heart</h1>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            We believe that every relationship deserves words that truly capture what's in your heart.
-          </p>
+      <div className="container mx-auto px-4 py-16">
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <Image
+              src="/images/founder-image.png"
+              alt="Founder of Write Our Heart"
+              width={500}
+              height={500}
+              className="rounded-lg shadow-lg"
+            />
+          </div>
+          <div className="space-y-6">
+            <h2 className="text-3xl font-bold">The Spark of an Idea</h2>
+            <p className="text-lg text-gray-600">
+              Write Our Heart was born from a personal struggle: the desire to express deep emotions and the difficulty
+              of finding the right words. Our founder, a lifelong lover of poetry and heartfelt connection, realized
+              that many people face the same challenge. Generic greeting cards often fall short, failing to capture the
+              unique nuances of our most important relationships.
+            </p>
+            <p className="text-lg text-gray-600">
+              What if there was a service that could translate your genuine feelings into beautiful, personalized
+              poetry? A service that combines the sincerity of your heart with the elegance of the written word? That
+              question was the beginning of our journey.
+            </p>
+            <h2 className="text-3xl font-bold">Our Mission</h2>
+            <p className="text-lg text-gray-600">
+              Our mission is simple: to help people connect more deeply through the power of personalized poetry. We
+              believe that everyone has a poet inside them, and sometimes, they just need a little help letting it out.
+              We turn your sentiments into keepsakes, creating moments that will be cherished for a lifetime.
+            </p>
+          </div>
         </div>
 
         {/* Mission Section */}
@@ -283,7 +303,10 @@ export default function AboutPage() {
                   </Button>
                 </Link>
                 <Link href="/beta-signup">
-                  <Button variant="outline" className="border-black text-black hover:bg-black/10 text-lg py-6 px-8">
+                  <Button
+                    variant="outline"
+                    className="border-black text-black hover:bg-black/10 text-lg py-6 px-8 bg-transparent"
+                  >
                     Join Our Beta
                   </Button>
                 </Link>
@@ -294,6 +317,6 @@ export default function AboutPage() {
       </div>
 
       <Footer />
-    </div>
+    </PageLayout>
   )
 }

@@ -1,38 +1,49 @@
 import { NextResponse } from "next/server"
-import { sendNotification } from "@/lib/notifications"
+import { sendEmail } from "@/lib/notifications"
 
-export async function POST(req: Request) {
+export async function POST(request: Request) {
   try {
-    const { userId, type, planName, cardCount } = await req.json()
+    const body = await request.json()
+    const { eventType, userDetails, subscriptionDetails } = body
 
-    // Validate required fields
-    if (!userId || !type) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+    if (!eventType || !userDetails) {
+      return NextResponse.json({ message: "Missing required fields" }, { status: 400 })
     }
 
-    // In a real app, you would fetch the user from your database
-    // const user = await db.user.findUnique({ where: { id: userId } })
+    let subject = ""
+    let text = ""
 
-    // For demo purposes, we'll use mock user data
-    const user = {
-      email: "test@example.com",
-      phone: "+15551234567", // Optional
-      notificationPreferences: {
-        subscriptionRenewal: { email: true, sms: false },
-      },
+    switch (eventType) {
+      case "subscription.created":
+        subject = "Welcome to Write Our Heart!"
+        text = `Hi ${userDetails.name}, your subscription for the ${subscriptionDetails.plan} is now active. We're so happy to have you!`
+        break
+      case "subscription.canceled":
+        subject = "Your Write Our Heart Subscription has been canceled"
+        text = `Hi ${userDetails.name}, we're sorry to see you go. Your subscription has been successfully canceled.`
+        break
+      case "payment.succeeded":
+        subject = "Your Write Our Heart Payment Receipt"
+        text = `Hi ${userDetails.name}, we've successfully processed your payment of ${subscriptionDetails.amount} for your ${subscriptionDetails.plan}. Thank you for your business!`
+        break
+      case "payment.failed":
+        subject = "Action Required: Your Write Our Heart Payment Failed"
+        text = `Hi ${userDetails.name}, we were unable to process your payment for your subscription. Please update your payment information to keep your account active.`
+        break
+      default:
+        return NextResponse.json({ message: "Unknown event type" }, { status: 400 })
     }
 
-    // Currently only supporting subscription renewal notifications
-    if (type !== "renewal") {
-      return NextResponse.json({ error: "Invalid notification type" }, { status: 400 })
-    }
+    await sendEmail({
+      to: userDetails.email,
+      subject,
+      text,
+      html: `<p>${text}</p>`,
+    })
 
-    // Send notification
-    const result = await sendNotification(user, "subscriptionRenewal", { planName, cardCount })
-
-    return NextResponse.json({ success: true, result })
-  } catch (error: any) {
+    return NextResponse.json({ message: "Notification sent successfully" }, { status: 200 })
+  } catch (error) {
     console.error("Error sending subscription notification:", error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ message: "Internal Server Error" }, { status: 500 })
   }
 }

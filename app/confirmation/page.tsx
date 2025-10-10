@@ -1,31 +1,41 @@
-"use client"
-import { useRouter } from "next/navigation"
+import { PageLayout } from "@/components/shared/page-layout"
+import { HeroSection } from "@/components/shared/hero-section"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { CheckCircle } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
 
-const ConfirmationPage = () => {
-  const router = useRouter()
-
+export default function ConfirmationPage() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded shadow-md w-96">
-        <h1 className="text-2xl font-semibold text-center mb-4">Waiting List Confirmed</h1>
-        <p className="text-gray-700 mb-4 text-center">Thank you for joining our waiting list!</p>
-        <p className="text-gray-700 mb-4 text-center">
-          We're excited to have you. We'll notify you when a spot opens up.
-        </p>
-        <p className="text-gray-700 mb-4 text-center">
-          In the meantime, you can learn more about our features and pricing on our website.
-        </p>
-        <div className="flex justify-center">
-          <button
-            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-            onClick={() => router.push("/")}
-          >
-            Go to Website
-          </button>
-        </div>
+    <PageLayout>
+      <HeroSection title="Card Ordered!" subtitle="Your heartfelt message is on its way to being created." />
+      <div className="container mx-auto px-4 py-16">
+        <Card className="max-w-2xl mx-auto text-center">
+          <CardHeader>
+            <div className="mx-auto bg-green-100 rounded-full p-4 w-fit">
+              <CheckCircle className="w-12 h-12 text-green-600" />
+            </div>
+            <CardTitle className="mt-4">Thank You For Your Order</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-lg">
+              We've received your request and our poets are getting ready to work their magic. You will receive an email
+              notification once the writing process begins and another when your card has been shipped.
+            </p>
+            <p>
+              Your order number is <span className="font-semibold">WOH-1024</span>.
+            </p>
+            <div className="flex justify-center space-x-4 pt-4">
+              <Button asChild>
+                <Link href="/dashboard">Go to Dashboard</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/my-hearts">View My Hearts</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </PageLayout>
   )
 }
-
-export default ConfirmationPage

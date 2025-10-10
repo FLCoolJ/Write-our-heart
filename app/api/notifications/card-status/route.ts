@@ -1,58 +1,38 @@
 import { NextResponse } from "next/server"
-import { sendNotification } from "@/lib/notifications"
+import { sendEmail, sendSms } from "@/lib/notifications"
 
-export async function POST(req: Request) {
+export async function POST(request: Request) {
   try {
-    const { userId, cardId, status, recipientName, occasion } = await req.json()
+    const body = await request.json()
+    const { userId, cardId, status, userPreferences, userDetails } = body
 
-    // Validate required fields
-    if (!userId || !cardId || !status || !recipientName || !occasion) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+    if (!userId || !cardId || !status || !userPreferences || !userDetails) {
+      return NextResponse.json({ message: "Missing required fields" }, { status: 400 })
     }
 
-    // In a real app, you would fetch the user from your database
-    // const user = await db.user.findUnique({ where: { id: userId } })
+    const message = `Update on your card #${cardId}: The status is now "${status}".`
 
-    // For demo purposes, we'll use mock user data
-    const user = {
-      email: "test@example.com",
-      phone: "+15551234567", // Optional
-      notificationPreferences: {
-        cardScheduled: { email: true, sms: false },
-        cardPrinted: { email: true, sms: true },
-        cardShipped: { email: true, sms: true },
-      },
+    // Send email if user has opted in
+    if (userPreferences.email) {
+      await sendEmail({
+        to: userDetails.email,
+        subject: `Your Write Our Heart Card Status Update`,
+        text: message,
+        html: `<p>${message}</p>`,
+      })
     }
 
-    // Determine which notification template to use based on status
-    let notificationType: any
-
-    switch (status) {
-      case "scheduled":
-        notificationType = "cardScheduled"
-        break
-      case "printed":
-        notificationType = "cardPrinted"
-        break
-      case "shipped":
-        notificationType = "cardShipped"
-        break
-      default:
-        return NextResponse.json({ error: "Invalid card status" }, { status: 400 })
+    // Send SMS if user has opted in and has a phone number
+    if (userPreferences.sms && userDetails.phone) {
+      await sendSms({
+        to: userDetails.phone,
+        body: message,
+      })
     }
 
-    // Send notification
-    const result = await sendNotification(user, notificationType, { recipientName, occasion })
-
-    // In a real app, you would update the card status in your database
-    // await db.card.update({
-    //   where: { id: cardId },
-    //   data: { status }
-    // })
-
-    return NextResponse.json({ success: true, result })
-  } catch (error: any) {
-    console.error("Error sending card status notification:", error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ message: "Notifications sent successfully" }, { status: 200 })
+  } catch (error) {
+    console.error("Error sending notification:", error)
+    return NextResponse.json({ message: "Internal Server Error" }, { status: 500 })
   }
 }

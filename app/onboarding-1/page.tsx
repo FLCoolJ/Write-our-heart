@@ -1,48 +1,38 @@
-"use client"
-
-import { useRouter } from "next/navigation"
+import { PageLayout } from "@/components/shared/page-layout"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Heart, Send, Calendar, Users } from "lucide-react"
+import Link from "next/link"
+import Image from "next/image"
 
-export default function Onboarding1() {
-  const router = useRouter()
-
+export default function Onboarding1Page() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-yellow-400 to-yellow-500 flex items-center justify-center p-4">
-      <Card className="w-full max-w-lg">
-        <CardHeader className="text-center">
-          <Heart className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-          <CardTitle className="text-3xl font-bold text-black">Welcome to Write Our Heart!</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <p className="text-center text-gray-700 text-lg">
-            Simplify your card-sending experience with personalized, meaningful messages.
-          </p>
-
-          <div className="space-y-4">
-            <div className="flex items-center space-x-3">
-              <Send className="w-6 h-6 text-yellow-600" />
-              <span className="text-gray-700">Create personalized greeting cards</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Calendar className="w-6 h-6 text-yellow-600" />
-              <span className="text-gray-700">Schedule cards for special occasions</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Users className="w-6 h-6 text-yellow-600" />
-              <span className="text-gray-700">Manage all your loved ones in one place</span>
-            </div>
-          </div>
-
-          <Button
-            onClick={() => router.push("/onboarding-2")}
-            className="w-full bg-black hover:bg-gray-800 text-white text-lg py-3"
-          >
-            Next
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+    <PageLayout>
+      <div className="container flex items-center justify-center min-h-[80vh] px-4">
+        <Card className="w-full max-w-4xl text-center">
+          <CardHeader>
+            <CardTitle className="text-3xl md:text-4xl">Welcome to Write Our Heart!</CardTitle>
+            <CardDescription className="text-lg md:text-xl text-gray-600 mt-2">
+              Let's create your first "Heart" — a special place to keep your feelings for someone you love.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <Image
+              src="/images/welcome-page.png"
+              alt="Illustration of a heart and a pen"
+              width={400}
+              height={300}
+              className="mx-auto"
+            />
+            <p className="max-w-2xl mx-auto">
+              Think of a person you want to send a card to. We'll guide you through capturing your memories and
+              emotions, which our poets will then turn into a beautiful, personalized message.
+            </p>
+            <Button asChild size="lg">
+              <Link href="/onboarding-2">Let's Get Started</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </PageLayout>
   )
 }

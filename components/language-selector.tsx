@@ -1,49 +1,20 @@
-"use client"
-
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Globe } from "lucide-react"
 
-const languages = [
-  { code: "en", name: "English", flag: "🇺🇸" },
-  { code: "es", name: "Español", flag: "🇪🇸" },
-  { code: "zh", name: "中文", flag: "🇨🇳" },
-  { code: "tl", name: "Tagalog", flag: "🇵🇭" },
-  { code: "vi", name: "Tiếng Việt", flag: "🇻🇳" },
-  { code: "ar", name: "العربية", flag: "🇸🇦" },
-  { code: "ko", name: "한국어", flag: "🇰🇷" },
-  { code: "ru", name: "Русский", flag: "🇷🇺" },
-  { code: "fr", name: "Français", flag: "🇫🇷" },
-  { code: "de", name: "Deutsch", flag: "🇩🇪" },
-  { code: "hi", name: "हिन्दी", flag: "🇮🇳" },
-]
-
 export function LanguageSelector() {
-  const [selectedLang, setSelectedLang] = useState("en")
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Globe className="w-4 h-4 mr-2" />
-          {languages.find((lang) => lang.code === selectedLang)?.flag}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        {languages.map((lang) => (
-          <DropdownMenuItem
-            key={lang.code}
-            onClick={() => {
-              setSelectedLang(lang.code)
-              localStorage.setItem("language", lang.code)
-            }}
-          >
-            <span className="mr-2">{lang.flag}</span>
-            {lang.name}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center space-x-2">
+      <Globe className="w-5 h-5 text-gray-500" />
+      <Select defaultValue="en">
+        <SelectTrigger className="w-[120px] border-none bg-transparent shadow-none focus:ring-0">
+          <SelectValue placeholder="Language" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="en">English</SelectItem>
+          <SelectItem value="es">Español</SelectItem>
+          <SelectItem value="fr">Français</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
   )
 }

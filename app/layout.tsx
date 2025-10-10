@@ -1,26 +1,30 @@
 import type React from "react"
-import "./globals.css"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
-import { ThemeProvider } from "@/components/theme-provider"
-import { SiteHeader } from "@/components/shared/site-header"
+import "./globals.css"
+import { BetaPopup } from "@/components/beta-popup"
+import Footer from "@/components/footer"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "Write Our Heart - Personalized Poetry Cards",
-  description: "Express what you actually feel with personalized poetry cards.",
-    generator: 'v0.dev'
+  description:
+    "Express what you actually feel—without struggling to find the words. We turn your sentiments into beautiful, personalized greeting cards.",
+    generator: 'v0.app'
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body className={inter.className}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          <SiteHeader subdomain="main" showBetaBanner={true} />
-          <main>{children}</main>
-        </ThemeProvider>
+        {children}
+        <Footer />
+        <BetaPopup />
       </body>
     </html>
   )
